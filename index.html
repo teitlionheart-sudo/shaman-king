@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131d">
+  <meta name="description" content="РИ Shaman king: Отражения — живая ролевая игра.">
+  <title>РИ Shaman king: Отражения</title>
+  <style>
+    :root {
+      --gold: #e7ca86;
+      --gold-line: rgba(231,202,134,.38);
+      --panel: rgba(16,20,31,.86);
+      --muted: #d5d1c8;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; min-height: 100vh; color: #f7f2e8;
+      font: 16px/1.6 Georgia, serif;
+      background: #10131d url("./assets/background.jpg") center center / cover fixed no-repeat;
+    }
+    body::before {
+      content: ""; position: fixed; inset: 0; z-index: -1;
+      background: linear-gradient(180deg, rgba(7,11,19,.48), rgba(7,11,19,.76));
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20; display: grid;
+      grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px;
+      padding: 12px 22px; background: rgba(13,17,27,.94);
+      border-bottom: 1px solid var(--gold-line); backdrop-filter: blur(12px);
+    }
+    .topbar-title { color: var(--gold); text-align: center; font-weight: bold; }
+    .ui-btn, .nav-btn, .tab {
+      padding: 9px 13px; border: 1px solid var(--gold-line); border-radius: 8px;
+      color: var(--gold); background: rgba(29,34,48,.9);
+    }
+    .cabinet-link { justify-self: end; }
+    .layout { display: flex; min-height: calc(100vh - 58px); }
+    .sidebar {
+      width: 220px; flex: 0 0 220px; padding: 20px 14px;
+      background: rgba(14,19,30,.91); border-right: 1px solid var(--gold-line);
+    }
+    .sidebar button {
+      display: block; width: 100%; margin-bottom: 10px; padding: 12px;
+      text-align: left; border: 1px solid transparent; border-radius: 7px;
+      background: rgba(48,53,68,.88); color: #fff;
+    }
+    .sidebar button.active, .tab.active { background: #8d713e; color: #fff; }
+    main { width: min(1200px, 100%); min-width: 0; margin: 0 auto; padding: 28px; }
+    .hero {
+      min-height: 255px; display: flex; flex-direction: column; justify-content: center;
+      padding: clamp(25px,5vw,52px); margin-bottom: 25px;
+      border: 1px solid var(--gold-line); border-radius: 17px;
+      background: linear-gradient(100deg, rgba(8,13,23,.9), rgba(12,18,29,.58));
+      box-shadow: 0 15px 50px rgba(0,0,0,.18); backdrop-filter: blur(4px);
+    }
+    .eyebrow { color: var(--gold); font: 12px Arial,sans-serif; letter-spacing: .2em; text-transform: uppercase; }
+    h1 { max-width: 800px; margin: 12px 0; color: #f4dfaa; font-size: clamp(30px,5vw,52px); line-height: 1.12; }
+    .hero p { max-width: 720px; color: #eee9df; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .section-title { color: var(--gold); font-size: 27px; margin: 0 0 18px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(230px,1fr)); gap: 16px; }
+    .card {
+      padding: 21px; margin-bottom: 14px; border: 1px solid var(--gold-line);
+      border-radius: 13px; background: var(--panel); backdrop-filter: blur(9px);
+    }
+    .card h3 { margin: 0 0 10px; color: #f1dba4; font-size: 21px; }
+    .card p { color: #e0ded8; }
+    .tag { display: inline-block; margin: 4px 5px 4px 0; padding: 4px 8px; border: 1px solid var(--gold-line); border-radius: 5px; color: var(--gold); font-size: 13px; }
+    .action { margin-top: 12px; padding: 10px 16px; border: 0; border-radius: 7px; background: #c4a45c; color: #171717; font-weight: bold; }
+    .action:hover { background: #dfc27a; }
+    label { display: block; margin-top: 13px; color: var(--gold); }
+    input, select, textarea {
+      width: 100%; margin-top: 6px; padding: 11px; color: white;
+      background: rgba(12,17,28,.95); border: 1px solid #89744b; border-radius: 6px;
+    }
+    textarea { min-height: 85px; resize: vertical; }
+    .notice { color: var(--muted); font-size: 14px; }
+    .status { min-height: 22px; color: #b8e2b8; }
+    .status.error { color: #ffaaa4; }
+    .timeline { margin: 14px; padding: 12px 16px; border-left: 2px solid var(--gold-line); background: rgba(10,15,25,.25); }
+    .time { color: var(--gold); font-weight: bold; }
+    footer { margin-top: 35px; padding: 25px; border-top: 1px solid var(--gold-line); color: var(--gold); text-align: center; }
+    .modal-bg {
+      display: none; position: fixed; inset: 0; z-index: 40; align-items: center;
+      justify-content: center; padding: 15px; background: rgba(0,0,0,.72);
+    }
+    .modal-bg.open { display: flex; }
+    .modal { width: min(480px,100%); max-height: 90vh; overflow: auto; padding: 23px; border: 1px solid var(--gold-line); border-radius: 12px; background: #1c2433; box-shadow: 0 20px 70px #0009; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; }
+    .modal-head h2 { margin: 0; color: var(--gold); }
+    .close { border: 0; background: none; color: white; font-size: 23px; }
+    [hidden] { display: none !important; }
+    @media (max-width: 720px) {
+      .topbar { padding: 9px; gap: 5px; }
+      .topbar-title { font-size: 12px; }
+      .topbar .ui-btn { padding: 8px; font-size: 12px; }
+      .layout { display: block; }
+      .sidebar { display: none; position: absolute; z-index: 25; width: 235px; box-shadow: 0 8px 25px #0009; }
+      .layout.menu-open .sidebar { display: block; }
+      main { padding: 14px; }
+      .hero { min-height: 205px; }
+      .tab { padding: 8px 10px; font-size: 14px; }
+    }
+  </style>
+  <!-- Supabase JS подключается только для авторизации и отправки заявок. -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header class="topbar">
+  <button class="ui-btn" id="menu-toggle" aria-expanded="false" aria-controls="sidebar">☰ Разделы</button>
+  <div class="topbar-title">РИ Shaman king: Отражения</div>
+  <button class="ui-btn cabinet-link" id="cabinet-open">Личный кабинет</button>
+</header>
+
+<div class="layout" id="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Навигация">
+    <button data-section="events" class="active">✧ События</button>
+    <button data-section="register">✧ Регистрация</button>
+    <button data-section="players">✧ Участники</button>
+    <button data-section="schedule">✧ Расписание</button>
+  </aside>
+
+  <main>
+    <section class="hero">
+      <div class="eyebrow">Живая ролевая игра · LARP</div>
+      <h1>Мир духов и отражений начинается здесь.</h1>
+      <p>Твоя история. Твой выбор. Твой путь. Войди в мир древних сил и создай собственную легенду.</p>
+    </section>
+
+    <nav class="tabs" aria-label="Разделы сайта">
+      <button class="tab active" data-section="events">События</button>
+      <button class="tab" data-section="register">Регистрация</button>
+      <button class="tab" data-section="players">Участники</button>
+      <button class="tab" data-section="schedule">Расписание</button>
+    </nav>
+
+    <section id="events" class="panel active">
+      <h2 class="section-title">Предстоящие события</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>Восстание на Форпосте</h3>
+          <p>Военно-фантастическая игра о защите отдалённой станции.</p>
+          <span class="tag">28 марта · 18:00–22:00</span><span class="tag">24/30 участников</span>
+          <p>Парк «Лесные сосны».</p>
+          <button class="action" data-go="register" data-event="Восстание на Форпосте">Подать заявку</button>
+        </article>
+        <article class="card">
+          <h3>Ночь ведьм</h3>
+          <p>Мистический хоррор в старинном поместье. Возраст: 16+.</p>
+          <span class="tag">12 апреля · 20:00–23:30</span><span class="tag">18/20 участников</span>
+          <button class="action" data-go="register" data-event="Ночь ведьм">Подать заявку</button>
+        </article>
+        <article class="card">
+          <h3>Торговый квартал</h3>
+          <p>Средневековое фэнтези: торговля, дипломатия и игровая экономика.</p>
+          <span class="tag">25 апреля · 15:00–20:00</span><span class="tag">12/50 участников</span>
+          <button class="action" data-go="register" data-event="Торговый квартал">Подать заявку</button>
+        </article>
+      </div>
+      <p class="notice">Даты, места и количество участников — демонстрационные данные. Замените их актуальными перед публикацией.</p>
+    </section>
+
+    <section id="register" class="panel">
+      <h2 class="section-title">Регистрация на событие</h2>
+      <div class="card">
+        <p id="register-hint">Войдите в личный кабинет, чтобы отправить заявку.</p>
+        <form id="reg-form">
+          <label for="player-name">Имя или игровой псевдоним</label>
+          <input id="player-name" maxlength="70" required>
+          <label for="event">Событие</label>
+          <select id="event" required>
+            <option value="">Выберите событие</option>
+            <option>Восстание на Форпосте</option><option>Ночь ведьм</option><option>Торговый квартал</option>
+          </select>
+          <label for="role">Желаемая роль</label>
+          <select id="role" required>
+            <option value="">Выберите роль</option><option>Шаман</option><option>Медиум</option><option>Хранитель духов</option><option>Исследователь</option><option>Пока не определился</option>
+          </select>
+          <label for="experience">Опыт LARP</label>
+          <select id="experience" required>
+            <option value="">Выберите уровень</option><option>Первый раз</option><option>Начинающий</option><option>Опытный</option><option>Ветеран</option>
+          </select>
+          <label for="equipment">Костюм и реквизит</label>
+          <textarea id="equipment" maxlength="1000"></textarea>
+          <button class="action" type="submit">Отправить заявку</button>
+          <p class="notice">Для отправки заявок настройте параметры Supabase в коде и выполните SQL из архива.</p>
+          <div class="status" id="reg-status" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+
+    <section id="players" class="panel">
+      <h2 class="section-title">Участники</h2>
+      <div class="card">
+        <p>Раздел участников подготовлен. Публичный список профилей не включён, чтобы не раскрывать личные данные игроков.</p>
+        <p class="notice">При необходимости можно отдельно добавить безопасный публичный каталог участников.</p>
+      </div>
+    </section>
+
+    <section id="schedule" class="panel">
+      <h2 class="section-title">Расписание</h2>
+      <div class="card">
+        <div class="timeline"><div class="time">17:30</div><b>Сбор и регистрация</b><p>Знакомство, проверка реквизита и инструктаж.</p></div>
+        <div class="timeline"><div class="time">18:00</div><b>Открытие игры</b><p>Введение в сюжет и старт игровых сцен.</p></div>
+        <div class="timeline"><div class="time">19:00</div><b>Первое испытание</b><p>Знакомство с миром духов и загадкой отражений.</p></div>
+        <div class="timeline"><div class="time">20:00</div><b>Совет шаманов</b><p>Обмен информацией и принятие решений.</p></div>
+        <div class="timeline"><div class="time">21:00</div><b>Кульминация</b><p>Финальные сцены истории.</p></div>
+        <div class="timeline"><div class="time">22:00</div><b>Завершение и обсуждение</b><p>Выход из ролей и рефлексия.</p></div>
+      </div>
+    </section>
+    <footer>ЖИВАЯ РОЛЕВАЯ ИГРА · LARP</footer>
+  </main>
+</div>
+
+<div class="modal-bg" id="cabinet-modal" role="dialog" aria-modal="true" aria-labelledby="cabinet-title">
+  <div class="modal">
+    <div class="modal-head"><h2 id="cabinet-title">Личный кабинет</h2><button class="close" id="cabinet-close" aria-label="Закрыть">✕</button></div>
+    <div id="auth-logged-out">
+      <p>Войдите в аккаунт или создайте новый. Для регистрации нужен адрес электронной почты.</p>
+      <form id="auth-form">
+        <label for="email">Электронная почта</label><input id="email" type="email" required autocomplete="email">
+        <label for="password">Пароль (не менее 8 символов)</label><input id="password" type="password" minlength="8" required autocomplete="current-password">
+        <div><button class="action" type="submit">Войти</button> <button class="nav-btn" type="button" id="signup-button">Создать аккаунт</button></div>
+      </form>
+    </div>
+    <div id="auth-logged-in" hidden>
+      <p>Вы вошли как:</p><p class="user-email" id="user-email"></p>
+      <button class="action" id="logout-button" type="button">Выйти</button>
+    </div>
+    <p class="status" id="auth-status" role="status" aria-live="polite"></p>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  // Вставьте сюда Project URL и Publishable/anon key из Supabase.
+  // Не используйте secret или service_role key в браузерном коде.
+  const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+  const SUPABASE_ANON_KEY = "YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY";
+
+  const supabaseReady =
+    window.supabase &&
+    SUPABASE_URL.startsWith("https://") &&
+    !SUPABASE_URL.includes("YOUR_") &&
+    !SUPABASE_ANON_KEY.includes("YOUR_");
+
+  const db = supabaseReady
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
+
+  const layout = document.getElementById("layout");
+  const modal = document.getElementById("cabinet-modal");
+
+  function setMessage(id, message, isError = false) {
+    const el = document.getElementById(id);
+    el.textContent = message;
+    el.classList.toggle("error", isError);
+  }
+
+  function showSection(id) {
+    document.querySelectorAll(".panel").forEach(el => el.classList.toggle("active", el.id === id));
+    document.querySelectorAll("[data-section]").forEach(el => el.classList.toggle("active", el.dataset.section === id));
+    layout.classList.remove("menu-open");
+    document.getElementById("menu-toggle").setAttribute("aria-expanded", "false");
+  }
+
+  document.querySelectorAll("[data-section]").forEach(button => {
+    button.addEventListener("click", () => showSection(button.dataset.section));
+  });
+
+  document.querySelectorAll("[data-go]").forEach(button => {
+    button.addEventListener("click", () => {
+      showSection(button.dataset.go);
+      document.getElementById("event").value = button.dataset.event || "";
+    });
+  });
+
+  document.getElementById("menu-toggle").addEventListener("click", event => {
+    const opened = layout.classList.toggle("menu-open");
+    event.currentTarget.setAttribute("aria-expanded", String(opened));
+  });
+
+  function openModal() { modal.classList.add("open"); }
+  function closeModal() { modal.classList.remove("open"); }
+  document.getElementById("cabinet-open").addEventListener("click", openModal);
+  document.getElementById("cabinet-close").addEventListener("click", closeModal);
+  modal.addEventListener("click", event => { if (event.target === modal) closeModal(); });
+  document.addEventListener("keydown", event => { if (event.key === "Escape") closeModal(); });
+
+  function updateUser(user) {
+    document.getElementById("auth-logged-out").hidden = !!user;
+    document.getElementById("auth-logged-in").hidden = !user;
+    document.getElementById("user-email").textContent = user ? user.email : "";
+    document.getElementById("register-hint").textContent = user
+      ? "Вы вошли в аккаунт. Заполните форму, чтобы отправить заявку."
+      : "Войдите в личный кабинет, чтобы отправить заявку.";
+  }
+
+  if (!db) {
+    setMessage("auth-status", "Подключите Supabase: укажите URL проекта и Publishable/anon key в index.html.", true);
+  } else {
+    db.auth.getSession().then(({ data, error }) => {
+      if (error) setMessage("auth-status", error.message, true);
+      updateUser(data?.session?.user || null);
+    });
+    db.auth.onAuthStateChange((_event, session) => updateUser(session?.user || null));
+  }
+
+  document.getElementById("auth-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!db) return setMessage("auth-status", "Сначала настройте параметры Supabase в index.html.", true);
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const { data, error } = await db.auth.signInWithPassword({ email, password });
+    if (error) return setMessage("auth-status", error.message, true);
+    updateUser(data.user);
+    setMessage("auth-status", "Вход выполнен.");
+  });
+
+  document.getElementById("signup-button").addEventListener("click", async () => {
+    if (!db) return setMessage("auth-status", "Сначала настройте параметры Supabase в index.html.", true);
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    if (!email || password.length < 8) return setMessage("auth-status", "Укажите почту и пароль не короче 8 символов.", true);
+    const { data, error } = await db.auth.signUp({ email, password });
+    if (error) return setMessage("auth-status", error.message, true);
+    if (data.session) updateUser(data.user);
+    setMessage("auth-status", data.session ? "Аккаунт создан." : "Проверьте почту для подтверждения регистрации.");
+  });
+
+  document.getElementById("logout-button").addEventListener("click", async () => {
+    if (!db) return;
+    const { error } = await db.auth.signOut();
+    if (error) return setMessage("auth-status", error.message, true);
+    updateUser(null);
+    setMessage("auth-status", "Вы вышли из аккаунта.");
+  });
+
+  document.getElementById("reg-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!db) return setMessage("reg-status", "Сначала настройте параметры Supabase в index.html.", true);
+
+    const { data: { user }, error: userError } = await db.auth.getUser();
+    if (userError || !user) {
+      setMessage("reg-status", "Для отправки заявки сначала войдите в личный кабинет.", true);
+      openModal();
+      return;
+    }
+
+    const application = {
+      user_id: user.id,
+      player_name: document.getElementById("player-name").value.trim(),
+      event_name: document.getElementById("event").value,
+      desired_role: document.getElementById("role").value,
+      experience: document.getElementById("experience").value,
+      equipment: document.getElementById("equipment").value.trim(),
+      status: "pending"
+    };
+
+    const { error } = await db.from("applications").insert(application);
+    if (error) return setMessage("reg-status", "Не удалось отправить заявку: " + error.message, true);
+    event.currentTarget.reset();
+    setMessage("reg-status", "Заявка успешно отправлена.");
+  });
+})();
+</script>
+</body>
+</html>
