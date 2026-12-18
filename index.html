@@ -157,6 +157,141 @@
         padding: 40px 16px;
     }
 }
+    /* ✨ MYSTICAL SHAMAN KING DESIGN */
+
+:root {
+  --gold: #e8cb8b;
+  --gold-line: rgba(232,203,139,.55);
+  --panel: rgba(12,19,32,.78);
+}
+
+/* Главная панель */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: clamp(520px, 78vh, 760px);
+  align-items: center;
+  text-align: center;
+  border: 1px solid rgba(232,203,139,.55);
+  background:
+    radial-gradient(
+      ellipse at 50% 35%,
+      rgba(93,116,145,.16),
+      transparent 65%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(9,17,31,.43),
+      rgba(7,14,27,.68)
+    );
+  box-shadow:
+    0 0 35px rgba(190,160,100,.12),
+    inset 0 0 45px rgba(190,160,100,.06);
+}
+
+/* Мягкое мистическое сияние */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 18% 25%,
+      rgba(232,203,139,.18), transparent 3%),
+    radial-gradient(circle at 78% 22%,
+      rgba(232,203,139,.16), transparent 2%),
+    radial-gradient(circle at 70% 75%,
+      rgba(180,205,230,.13), transparent 5%),
+    radial-gradient(ellipse at 50% 100%,
+      rgba(40,76,110,.2), transparent 65%);
+  animation: spiritGlow 8s ease-in-out infinite alternate;
+}
+
+.hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes spiritGlow {
+  from { opacity: .55; }
+  to { opacity: 1; }
+}
+
+/* Заголовок */
+.hero h1 {
+  color: #fff0c9;
+  text-shadow:
+    0 0 12px rgba(255,220,150,.35),
+    0 0 35px rgba(220,180,100,.2),
+    0 5px 20px #000;
+}
+
+/* Надпись над заголовком */
+.hero .eyebrow {
+  color: #efd18d;
+  letter-spacing: .28em;
+  text-shadow: 0 0 14px rgba(232,203,139,.5);
+}
+
+/* Текст */
+.hero p {
+  color: #f5eddf;
+  text-shadow: 0 2px 12px #000;
+}
+
+/* Верхнее меню */
+.topbar {
+  background: rgba(10,15,27,.96);
+  box-shadow: 0 5px 25px rgba(0,0,0,.25);
+}
+
+/* Боковое меню */
+.sidebar {
+  background: rgba(9,15,27,.94);
+}
+
+.sidebar button {
+  transition: background .3s, border-color .3s,
+              transform .3s, box-shadow .3s;
+}
+
+.sidebar button:hover {
+  border-color: var(--gold-line);
+  background: rgba(133,105,57,.65);
+  transform: translateX(3px);
+  box-shadow: 0 0 15px rgba(232,203,139,.12);
+}
+
+/* Кнопки */
+.ui-btn, .nav-btn, .tab {
+  transition: .3s ease;
+}
+
+.ui-btn:hover, .nav-btn:hover, .tab:hover {
+  border-color: #e8cb8b;
+  box-shadow: 0 0 16px rgba(232,203,139,.2);
+}
+
+/* Карточки */
+.card {
+  background: rgba(12,19,32,.84);
+  border-color: rgba(232,203,139,.38);
+  box-shadow: 0 8px 28px rgba(0,0,0,.22);
+}
+
+.card h3, .section-title {
+  text-shadow: 0 0 14px rgba(232,203,139,.16);
+}
+
+/* Мобильная версия */
+@media (max-width: 720px) {
+  .hero {
+    min-height: 75svh;
+    padding: 35px 18px;
+  }
+}
   </style>
   <!-- Supabase JS подключается только для авторизации и отправки заявок. -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
